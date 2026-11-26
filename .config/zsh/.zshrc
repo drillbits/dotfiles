@@ -77,6 +77,14 @@ zstyle ':completion:*' menu select
 setopt EXTENDED_GLOB
 
 # ============================================================
+# Command line
+# ============================================================
+
+# Treat `#` as a comment marker on the interactive command line too, so
+# commands pasted together with their comments run as-is.
+setopt INTERACTIVE_COMMENTS
+
+# ============================================================
 # History
 # ============================================================
 
