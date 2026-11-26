@@ -1,4 +1,14 @@
 " ==============================
+" Encoding
+" ==============================
+
+" Pin these instead of deriving them from the locale: under LC_ALL=C vim
+" falls back to encoding=latin1 and writes typed UTF-8 double-encoded.
+" Keep this first, before any other option or mapping is defined.
+set encoding=utf-8
+set fileencodings=ucs-bom,utf-8,default,latin1
+
+" ==============================
 " Editing
 " ==============================
 
