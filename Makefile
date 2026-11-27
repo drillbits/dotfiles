@@ -43,6 +43,8 @@ link:
 	@$(foreach val, $(ZSH_CONFIGS), ln -sfnv $(abspath $(val)) $(HOME)/$(val);)
 	@$(foreach val, $(LOCAL_BINS), ln -sfnv $(abspath $(val)) $(HOME)/$(val);)
 ifeq ($(UNAME_S),Linux)
+	@mkdir -p $(HOME)/.config/fontconfig
+	@ln -sfnv $(abspath .config/fontconfig/fonts.conf) $(HOME)/.config/fontconfig/fonts.conf
 	@mkdir -p $(HOME)/.local/share/applications
 	@ln -sfnv $(abspath .local/share/applications/herdr.desktop) $(HOME)/.local/share/applications/herdr.desktop
 	@mkdir -p $(HOME)/.local/share/icons/hicolor/scalable/apps
