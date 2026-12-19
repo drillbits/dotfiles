@@ -10,10 +10,23 @@
 # which fails for an extension the running shell has not loaded yet; on
 # Wayland a newly linked extension is only picked up at the next login.
 #
+# It also turns off the system extensions in DISABLE by adding them to
+# disabled-extensions. Removing them from enabled-extensions alone is not
+# enough: a distribution's session mode (e.g. Ubuntu's ubuntu.json) enables
+# them on its own. A running shell drops them at once, without a re-login.
+# Listing one that is not installed is harmless.
+#
 # Run with: make gnome-extensions
 set -eu
 
 DIR=$(dirname "$0")/../.local/share/gnome-shell/extensions
+
+# ding@rastersoft.com: Ubuntu's desktop icons. When a monitor goes away (an
+# HDMI switch moved to another machine), it recreates its per-monitor windows.
+# mutter 46 places a new window on the monitor under the pointer, which is
+# NULL while the pointer is still on the removed monitor, so gnome-shell
+# segfaults (place.c, meta_window_place) and the whole Wayland session ends.
+DISABLE='ding@rastersoft.com'
 
 if ! command -v gsettings >/dev/null 2>&1; then
   echo 'gsettings not found; skipping GNOME extensions' >&2
@@ -53,5 +66,22 @@ for path in "$DIR"/*/; do
     echo "$uuid  (enabled; log out and back in if it was just linked)"
   else
     echo "$uuid  (already enabled)"
+  fi
+done
+
+for uuid in $DISABLE; do
+  changed=
+  if uuids enabled-extensions | grep -qxF "$uuid"; then
+    put enabled-extensions $(uuids enabled-extensions | grep -vxF "$uuid")
+    changed=1
+  fi
+  if ! uuids disabled-extensions | grep -qxF "$uuid"; then
+    put disabled-extensions $(uuids disabled-extensions) "$uuid"
+    changed=1
+  fi
+  if [ -n "$changed" ]; then
+    echo "$uuid  (disabled)"
+  else
+    echo "$uuid  (already disabled)"
   fi
 done

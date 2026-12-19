@@ -18,7 +18,7 @@ make install
 # Register GNOME custom keyboard shortcuts (Linux/GNOME only; idempotent)
 make gnome-keys
 
-# Enable the GNOME Shell extensions tracked in this repo (Linux/GNOME only; idempotent; loaded at next login)
+# Enable the GNOME Shell extensions tracked in this repo and disable unwanted system ones (Linux/GNOME only; idempotent; new ones load at next login)
 make gnome-extensions
 
 # Install herdr's Claude Code integration hook (idempotent; re-run after `herdr update`)
@@ -88,6 +88,12 @@ Small helper scripts live in `.local/bin/` and are linked into `~/.local/bin` (a
 ### GNOME Shell extensions
 
 Extensions live in `.local/share/gnome-shell/extensions/<uuid>/`. `make link` links their files and `make gnome-extensions` (`scripts/gnome-extensions`) appends each UUID to `org.gnome.shell enabled-extensions` if missing and removes it from `disabled-extensions`. That list takes precedence, and the Extensions app's switch moves a UUID into it. The script writes the settings directly because `gnome-extensions enable` fails for an extension the running shell has not loaded, and a Wayland session only discovers new extensions at login. So log out and back in after the first run.
+
+The same script turns off the system extensions listed in its `DISABLE` variable by adding them to `disabled-extensions` (and removing them from `enabled-extensions`). That is the only way to turn one off: Ubuntu's session mode (`/usr/share/gnome-shell/modes/ubuntu.json`) enables its bundled extensions without listing them in `enabled-extensions`. A running shell drops them immediately. Currently disabled:
+
+- `ding@rastersoft.com` (Ubuntu's desktop icons) — it crashed gnome-shell, and with it the whole Wayland session, when an external monitor went away (an HDMI switch moved to another machine). On a monitor change DING recreates its per-monitor windows. mutter 46 places a new window on the monitor under the pointer (`meta_backend_get_current_logical_monitor()` in `meta_window_place()`) and dereferences it without a check. While the pointer is still on the removed monitor, that monitor is NULL. To re-enable it after a mutter upgrade, drop it from `DISABLE` and remove it from `disabled-extensions` by hand (`gnome-extensions enable ding@rastersoft.com`).
+
+Extensions tracked in this repo:
 
 - `reset-ime-purpose@drillbits` — keeps Ctrl+Space (GNOME's `switch-input-source`, us ⇄ mozc-jp) working in WezTerm. gnome-shell routes all Wayland text-input clients through one IBus context and remembers the last content purpose it received. While that purpose is PASSWORD it removes the IBus input sources, which leaves `us` as the only source, so the switch shortcut does nothing. WezTerm's text-input-v3 never sends a purpose, so after any password field (most often the lock screen) it inherits PASSWORD until another app's text field sends a purpose of its own. The extension resets the remembered purpose on focus-out by hooking `InputMethod._fullReset()`, which only `vfunc_focus_out` calls. It runs in the `unlock-dialog` session mode too, so it is not disabled while the screen is locked. Because it relies on gnome-shell internals, check `js/misc/inputMethod.js` before adding a new GNOME version to `shell-version`. The real fix belongs upstream: WezTerm should send `set_content_type` after `enable` in `window/src/os/wayland/keyboard.rs`.
 
