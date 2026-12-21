@@ -123,3 +123,9 @@ A lone tap must not produce Caps Lock. The previous `overload(control, capslock)
 
 - Go: `/usr/local/go/bin`, `GOPATH` bins added to PATH
 - Python: `PYTHONUSERBASE=~/.local`, bytecode disabled
+
+### mise
+
+`.config/mise/config.toml` is the global mise config (linked to `~/.config/mise/config.toml`); most tools track `latest`. mise's `minimum_release_age` setting is left at its default of `24h`, so `latest` resolves to the newest release that is at least 24 hours old. A newer one is skipped with a warning such as `newer claude release 2.1.341 (released ..., eligible <time>) ignored by minimum_release_age (24h)`, and `mise upgrade` reports `All tools are up to date`. The delay guards against a compromised release that is pulled soon after publication, so it stays on and no tool is listed in `minimum_release_age_excludes`.
+
+Claude Code shows `Update available · run mise upgrade` based on its own release check, not on what mise allows. For up to a day after each release, the notice appears while `mise upgrade` installs nothing. Ignore the notice until the `eligible` time in the warning, then run `mise up`. To get one release early, run `mise upgrade --minimum-release-age 0s claude` (applies to that command only). `mise outdated --global --json claude` returns `{}` while the release is still held back.
