@@ -1,0 +1,59 @@
+#!/bin/sh
+# Install etc/keyd/default.conf as /etc/keyd/default.conf and make the keyd
+# daemon use it. Linux only; asks for sudo when something has to change.
+# Idempotent: an identical installed file is left alone, and the daemon is
+# only reloaded when the file changed.
+#
+# The file is copied, not linked: keyd runs as root and its command() action
+# runs shell commands, so a root-owned copy keeps a file the user can edit
+# from controlling a root process.
+#
+# Run with: make keyd
+set -eu
+
+SRC=$(dirname "$0")/../etc/keyd/default.conf
+DST=/etc/keyd/default.conf
+
+if ! command -v keyd >/dev/null 2>&1; then
+  echo 'keyd not found; skipping (see SETUP.md to install it)' >&2
+  exit 0
+fi
+
+if ! out=$(keyd check "$SRC" 2>&1); then
+  printf '%s\n' "$out" >&2
+  exit 1
+fi
+
+changed=
+# A symlink (e.g. back into this repo) is replaced even if the content
+# matches: root must not read a file the user can edit.
+if [ ! -L "$DST" ] && cmp -s "$SRC" "$DST"; then
+  echo "$DST  (already up to date)"
+else
+  if [ -e "$DST" ]; then
+    diff -u "$DST" "$SRC" || true
+  fi
+  sudo install -D -m 644 "$SRC" "$DST"
+  echo "$DST  (installed)"
+  changed=1
+fi
+
+# keyd loads every /etc/keyd/*.conf and picks one per device, preferring an
+# explicit device id over '*', so a leftover file can win over this one.
+for f in "$(dirname "$DST")"/*.conf; do
+  if [ -e "$f" ] && [ "$f" != "$DST" ]; then
+    echo "warning: $f is also loaded by keyd and may take precedence; remove it if it is a leftover" >&2
+  fi
+done
+
+if ! systemctl is-enabled --quiet keyd; then
+  sudo systemctl enable keyd
+  echo 'keyd.service  (enabled)'
+fi
+if ! systemctl is-active --quiet keyd; then
+  sudo systemctl start keyd
+  echo 'keyd.service  (started)'
+elif [ -n "$changed" ]; then
+  sudo keyd reload
+  echo 'keyd  (reloaded)'
+fi

@@ -66,6 +66,9 @@ gnome-keys:
 herdr-integrations:
 	@sh scripts/herdr-integrations
 
+keyd:
+	@sh scripts/keyd
+
 init:
 	@echo 'TODO: initialize: install, build, configure apps, packages, etc...'
 

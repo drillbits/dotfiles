@@ -24,6 +24,9 @@ make gnome-extensions
 # Install herdr's Claude Code integration hook (idempotent; re-run after `herdr update`)
 make herdr-integrations
 
+# Copy the keyd config to /etc/keyd and enable or reload keyd (Linux only; idempotent; uses sudo)
+make keyd
+
 # Set up a config dir for another claude.ai account and add a `claude-<name>` shell alias (idempotent)
 make claude-account NAME=<name>
 ```
@@ -96,6 +99,14 @@ The same script turns off the system extensions listed in its `DISABLE` variable
 Extensions tracked in this repo:
 
 - `reset-ime-purpose@drillbits` — keeps Ctrl+Space (GNOME's `switch-input-source`, us ⇄ mozc-jp) working in WezTerm. gnome-shell routes all Wayland text-input clients through one IBus context and remembers the last content purpose it received. While that purpose is PASSWORD it removes the IBus input sources, which leaves `us` as the only source, so the switch shortcut does nothing. WezTerm's text-input-v3 never sends a purpose, so after any password field (most often the lock screen) it inherits PASSWORD until another app's text field sends a purpose of its own. The extension resets the remembered purpose on focus-out by hooking `InputMethod._fullReset()`, which only `vfunc_focus_out` calls. It runs in the `unlock-dialog` session mode too, so it is not disabled while the screen is locked. Because it relies on gnome-shell internals, check `js/misc/inputMethod.js` before adding a new GNOME version to `shell-version`. The real fix belongs upstream: WezTerm should send `set_content_type` after `enable` in `window/src/os/wayland/keyboard.rs`.
+
+### keyd
+
+`etc/keyd/default.conf` is the [keyd](https://github.com/rvaiya/keyd) config (Linux only). keyd remaps keys at the evdev level, below the compositor. The Caps Lock key is Control, and only Shift+tap toggles Caps Lock. With Shift held, holding the key is still Control, so Ctrl+Shift shortcuts work whichever key goes down first. `overload_tap_timeout = 200` keeps a longer Shift+hold from counting as a tap when it is released with no other key in between. That happens, for example, when the only other input was a touchpad tap-click, which keyd does not see.
+
+`make keyd` (`scripts/keyd`) validates the file with `keyd check`. If the installed file differs, or is a symlink, it shows the diff and copies the file to `/etc/keyd/default.conf` with sudo. It then enables `keyd.service` if needed and starts it if it is stopped. If it was already running and the file changed, it runs `keyd reload` instead. It also warns about any other `/etc/keyd/*.conf`: keyd loads all of them and picks one per device, preferring an explicit device id over `*`, so a leftover file can win. The file is copied rather than linked because keyd runs as root and its `command()` action runs shell commands, so root must not read a file the user can edit. keyd is in the Arch repos. Ubuntu 24.04 has no package, so it is built from source at a release tag (see SETUP.md), and `make install` puts it under `/usr/local`.
+
+A lone tap must not produce Caps Lock. The previous `overload(control, capslock)` turned every lone tap into Caps Lock. When that happened while Mozc had a pending preedit, English (US) input came out in the opposite case. mutter keeps a separate xkb state for Wayland clients (`xkb_info.state` in `meta-wayland-keyboard.c`). A key the input method consumes never reaches that state, because `meta_wayland_text_input_update()` stops it first in `events.c`. Mozc consumes the Caps_Lock press during a preedit, so the LED toggled while the state sent to clients did not (gnome-shell#7437, open). Toggling Caps Lock again outside a preedit flips both states and keeps them apart. The current config only removes the accidental trigger: an intentional Shift+Caps Lock during a preedit still causes the mismatch. To recover without logging out, toggle Caps Lock once more while a Mozc preedit is pending, then switch back to English (US). With this config that toggle is Shift+Caps Lock. The recovery was verified only with a plain Caps Lock tap under the old config. Under this config the Shift and Control events around the toggle also reach Mozc, and that case is untested.
 
 ### fontconfig
 

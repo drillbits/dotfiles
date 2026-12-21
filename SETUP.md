@@ -259,6 +259,7 @@ rm -f ~/.vimrc ~/.vimrc.basic ~/.vimrc.color ~/.vimrc.moving ~/.vimrc.plugin ~/.
 - **Docker、Pulumi**：環境変数と PATH の追加だけ
 - **GNOME**：`make gnome-keys` で GNOME のカスタムショートカットを登録する（`Super+F9` で音声出力先を切り替える `audio-output-toggle` など）。gsettings の状態はマシンごとなので `make link` 後に GNOME のマシンで実行する。同名のエントリは上書き、手で登録した他のショートカットは触らないので、何度実行してもよい。`audio-output-toggle` は `pactl` を使うので、Ubuntu では `pulseaudio-utils` を入れておく（PipeWire 環境でも標準では入っていない。Arch は `libpulse` に含まれる）。入っていないとショートカットは何も起きずに失敗し、ユーザージャーナルに `pactl: not found` が残るだけ
 - **GNOME Shell 拡張**：`make gnome-extensions` でリポジトリの拡張を有効にする（WezTerm で Ctrl+Space の IME 切り替えが効かなくなるのを防ぐ `reset-ime-purpose@drillbits`）。拡張のファイルは `make link` がリンクする。Wayland では新しい拡張がログイン時にしか読み込まれないので、初回は実行後にログインし直す。何度実行してもよい
+- **keyd**：CapsLock キーを Ctrl にする。Shift を押しながら単独で押したときだけ CapsLock になる。`make keyd` が `etc/keyd/default.conf` を sudo で `/etc/keyd/default.conf` にコピーし、keyd.service を有効にするか、設定を読み込み直させる。何度実行してもよい。keyd は Arch なら `sudo pacman -S keyd` で入れる。Ubuntu 24.04 の apt にはないので、ソースからビルドする。`sudo apt install build-essential` で C コンパイラを入れ、`ghq get rvaiya/keyd` で取得する。そのディレクトリで最新のリリースタグ（例：`git checkout v2.6.0`）に切り替えてから `make && sudo make install` を実行する（`/usr/local` に入る）。keyd は root で動いてすべてのキーボード入力を扱うので、デフォルトブランチの先頭ではなくリリース版を使う
 
 ## 12. マシンローカルの上書き
 
