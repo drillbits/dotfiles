@@ -57,6 +57,9 @@ claude-account:
 	@test -n '$(NAME)' || { echo 'usage: make claude-account NAME=<name>' >&2; exit 2; }
 	@sh scripts/claude-account '$(NAME)'
 
+gnome-dock:
+	@sh scripts/gnome-dock
+
 gnome-extensions:
 	@sh scripts/gnome-extensions
 

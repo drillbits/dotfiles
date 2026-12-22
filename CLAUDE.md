@@ -18,6 +18,9 @@ make install
 # Register GNOME custom keyboard shortcuts (Linux/GNOME only; idempotent)
 make gnome-keys
 
+# Move the GNOME dock to the bottom edge (Linux/GNOME only; idempotent)
+make gnome-dock
+
 # Enable the GNOME Shell extensions tracked in this repo and disable unwanted system ones (Linux/GNOME only; idempotent; new ones load at next login)
 make gnome-extensions
 
@@ -99,6 +102,10 @@ The same script turns off the system extensions listed in its `DISABLE` variable
 Extensions tracked in this repo:
 
 - `reset-ime-purpose@drillbits` — keeps Ctrl+Space (GNOME's `switch-input-source`, us ⇄ mozc-jp) working in WezTerm. gnome-shell routes all Wayland text-input clients through one IBus context and remembers the last content purpose it received. While that purpose is PASSWORD it removes the IBus input sources, which leaves `us` as the only source, so the switch shortcut does nothing. WezTerm's text-input-v3 never sends a purpose, so after any password field (most often the lock screen) it inherits PASSWORD until another app's text field sends a purpose of its own. The extension resets the remembered purpose on focus-out by hooking `InputMethod._fullReset()`, which only `vfunc_focus_out` calls. It runs in the `unlock-dialog` session mode too, so it is not disabled while the screen is locked. Because it relies on gnome-shell internals, check `js/misc/inputMethod.js` before adding a new GNOME version to `shell-version`. The real fix belongs upstream: WezTerm should send `set_content_type` after `enable` in `window/src/os/wayland/keyboard.rs`.
+
+### GNOME dock
+
+`make gnome-dock` (`scripts/gnome-dock`) sets `dock-position` to `BOTTOM` in `org.gnome.shell.extensions.dash-to-dock`, the schema Ubuntu Dock shares with the Dash to Dock it is forked from. The dock is auto-hidden, and it is revealed through a pressure barrier along the dock's edge of its monitor (`_updateBarrier()` in the extension's `docking.js`). The pointer is held at that edge until it has pushed hard enough (`pressure-threshold`). Then the dock slides in and the barrier is dropped. On the default left edge, with the laptop panel placed left of the external primary display, the barrier sat on the border between the two displays, so every move to the left display stopped at the border and brought the dock up. The bottom edge of the primary display has no monitor beyond it. The dock is only on the primary display (`multi-monitor` is off), so if a display is ever placed below that one, pick another free edge. The script changes a running shell at once, leaves the other dock settings alone, and skips when the schema is not installed. gsettings state is per machine, so run it on each GNOME box.
 
 ### keyd
 

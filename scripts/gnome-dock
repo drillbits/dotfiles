@@ -1,0 +1,41 @@
+#!/bin/sh
+# Put the GNOME dock (Ubuntu Dock, or Dash to Dock which it is forked from;
+# both use the same schema) on the bottom edge. Idempotent, and every other
+# dock setting (auto-hide, icon size, panel mode) is left untouched.
+#
+# An auto-hidden dock is revealed by pushing the pointer against a barrier
+# along the dock's edge of its monitor. On the default left edge that barrier
+# sits on the border to a display placed left of the primary one, so every
+# move to that display stops at the border and brings the dock up. The bottom
+# edge has no monitor beyond it.
+#
+# Add settings at the bottom with: set_dock KEY VALUE (VALUE in GVariant
+# text form, as `gsettings get` prints it)
+# Run with: make gnome-dock
+set -eu
+
+SCHEMA=org.gnome.shell.extensions.dash-to-dock
+
+if ! command -v gsettings >/dev/null 2>&1; then
+  echo 'gsettings not found; skipping GNOME dock' >&2
+  exit 0
+fi
+
+# Only schemas in the system directories are listed. A Dash to Dock installed
+# per user keeps its schema inside the extension directory and is skipped.
+if ! gsettings list-schemas | grep -qxF "$SCHEMA"; then
+  echo "$SCHEMA not installed; skipping GNOME dock" >&2
+  exit 0
+fi
+
+set_dock() {
+  key=$1 value=$2
+  if [ "$(gsettings get "$SCHEMA" "$key")" = "$value" ]; then
+    echo "$key  $value  (already set)"
+  else
+    gsettings set "$SCHEMA" "$key" "$value"
+    echo "$key  $value"
+  fi
+}
+
+set_dock dock-position "'BOTTOM'"
