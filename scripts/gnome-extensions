@@ -26,7 +26,17 @@ DIR=$(dirname "$0")/../.local/share/gnome-shell/extensions
 # mutter 46 places a new window on the monitor under the pointer, which is
 # NULL while the pointer is still on the removed monitor, so gnome-shell
 # segfaults (place.c, meta_window_place) and the whole Wayland session ends.
-DISABLE='ding@rastersoft.com'
+#
+# tiling-assistant@ubuntu.com: Ubuntu's Enhanced Tiling. It tiles with a plain
+# move/resize and keeps the tile state to itself, so mutter treats a tiled
+# window as a floating one. When the external monitor goes away, mutter keeps
+# the window's size and only clamps it to the laptop panel, so the two halves
+# end up wider than half and overlap. When the monitor comes back, the
+# extension untiles them and they stay on the laptop panel. With it off,
+# mutter's own tiling takes over (the extension gives back edge-tiling and
+# Super+Left/Right/Up/Down when it is disabled), and mutter re-tiles a window
+# on the monitor it lands on and returns it afterwards.
+DISABLE='ding@rastersoft.com tiling-assistant@ubuntu.com'
 
 if ! command -v gsettings >/dev/null 2>&1; then
   echo 'gsettings not found; skipping GNOME extensions' >&2
