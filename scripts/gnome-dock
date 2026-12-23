@@ -1,7 +1,8 @@
 #!/bin/sh
 # Put the GNOME dock (Ubuntu Dock, or Dash to Dock which it is forked from;
-# both use the same schema) on the bottom edge. Idempotent, and every other
-# dock setting (auto-hide, icon size, panel mode) is left untouched.
+# both use the same schema) on the bottom edge and center its icons.
+# Idempotent, and every other dock setting (auto-hide, icon size, panel mode)
+# is left untouched.
 #
 # An auto-hidden dock is revealed by pushing the pointer against a barrier
 # along the dock's edge of its monitor. On the default left edge that barrier
@@ -39,3 +40,9 @@ set_dock() {
 }
 
 set_dock dock-position "'BOTTOM'"
+
+# In panel mode (extend-height, Ubuntu's default) the dock spans the whole
+# edge and its icons start at the left end, far from the middle of a wide
+# display. This centers them and keeps the full-width bar. The Show Apps
+# button stays at the right end (show-apps-always-in-the-edge).
+set_dock always-center-icons true

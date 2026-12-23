@@ -18,7 +18,7 @@ make install
 # Register GNOME custom keyboard shortcuts (Linux/GNOME only; idempotent)
 make gnome-keys
 
-# Move the GNOME dock to the bottom edge (Linux/GNOME only; idempotent)
+# Move the GNOME dock to the bottom edge and center its icons (Linux/GNOME only; idempotent)
 make gnome-dock
 
 # Enable the GNOME Shell extensions tracked in this repo and disable unwanted system ones (Linux/GNOME only; idempotent; new ones load at next login)
@@ -105,7 +105,11 @@ Extensions tracked in this repo:
 
 ### GNOME dock
 
-`make gnome-dock` (`scripts/gnome-dock`) sets `dock-position` to `BOTTOM` in `org.gnome.shell.extensions.dash-to-dock`, the schema Ubuntu Dock shares with the Dash to Dock it is forked from. The dock is auto-hidden, and it is revealed through a pressure barrier along the dock's edge of its monitor (`_updateBarrier()` in the extension's `docking.js`). The pointer is held at that edge until it has pushed hard enough (`pressure-threshold`). Then the dock slides in and the barrier is dropped. On the default left edge, with the laptop panel placed left of the external primary display, the barrier sat on the border between the two displays, so every move to the left display stopped at the border and brought the dock up. The bottom edge of the primary display has no monitor beyond it. The dock is only on the primary display (`multi-monitor` is off), so if a display is ever placed below that one, pick another free edge. The script changes a running shell at once, leaves the other dock settings alone, and skips when the schema is not installed. gsettings state is per machine, so run it on each GNOME box.
+`make gnome-dock` (`scripts/gnome-dock`) sets `dock-position` to `BOTTOM` in `org.gnome.shell.extensions.dash-to-dock`, the schema Ubuntu Dock shares with the Dash to Dock it is forked from. The dock is auto-hidden, and it is revealed through a pressure barrier along the dock's edge of its monitor (`_updateBarrier()` in the extension's `docking.js`). The pointer is held at that edge until it has pushed hard enough (`pressure-threshold`). Then the dock slides in and the barrier is dropped. On the default left edge, with the laptop panel placed left of the external primary display, the barrier sat on the border between the two displays, so every move to the left display stopped at the border and brought the dock up. The bottom edge of the primary display has no monitor beyond it. The dock is only on the primary display (`multi-monitor` is off), so if a display is ever placed below that one, pick another free edge.
+
+The script also turns on `always-center-icons`. In panel mode (`extend-height`, Ubuntu's default) the dock spans the whole edge and its icons start at the left end, far from the middle of a wide display. The setting centers them and keeps the full-width bar. The Show Apps button stays at the right end, because `show-apps-always-in-the-edge` is on by default.
+
+The script changes a running shell at once, leaves the other dock settings alone, and skips when the schema is not installed. gsettings state is per machine, so run it on each GNOME box.
 
 ### keyd
 
